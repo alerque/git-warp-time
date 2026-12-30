@@ -41,7 +41,7 @@ optional = true
 features = ["derive", "color", "wrap_help"]
 
 [dependencies.git2]
-version = "0.20"
+version = "0.22"
 default-features = false
 
 [build-dependencies]

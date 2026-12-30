@@ -197,7 +197,7 @@ fn gather_index_files(repo: &Repository, opts: &Options) -> Result<FileSet> {
         .statuses(Some(&mut status_options))
         .context(LibGitSnafu)?;
     for entry in statuses.iter() {
-        let path = entry.path().context(UnresolvedSnafu)?;
+        let path = entry.path().context(LibGitSnafu)?;
         match entry.status() {
             git2::Status::CURRENT => {
                 candidates.insert(path.into());
@@ -231,7 +231,7 @@ fn gather_workdir_files(repo: &Repository) -> Result<FileSet> {
     let head = repo.head().context(LibGitSnafu)?;
     let tree = head.peel_to_tree().context(LibGitSnafu)?;
     tree.walk(git2::TreeWalkMode::PostOrder, |dir, entry| {
-        if let Some(name) = entry.name() {
+        if let Ok(name) = entry.name() {
             let file = format!("{}{}", dir, name);
             let path = Utf8Path::new(&file);
             if path.is_dir() {
