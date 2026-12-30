@@ -264,8 +264,12 @@ fn touch_if_time_mismatch(
 ) -> Result<bool> {
     let commit_time = FileTime::from_unix_time(time, 0);
     let metadata = fs::metadata(&path).context(IoSnafu)?;
+    // TODO: When MSRV is past 1.99, drop these lints and apply the branch for using std functions
+    #[allow(deprecated)]
     let file_mtime = FileTime::from_last_modification_time(&metadata);
     if file_mtime > commit_time || (!ignore_older && file_mtime < commit_time) {
+        // TODO: When MSRV is past 1.99, drop these lints and apply the branch for using std functions
+        #[allow(deprecated)]
         filetime::set_file_mtime(&path, commit_time).context(IoSnafu)?;
         if verbose {
             println!("Rewound the clock: {path}");
