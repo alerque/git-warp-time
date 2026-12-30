@@ -546,7 +546,6 @@ dependencies = [
  "clap",
  "clap_complete",
  "clap_mangen",
- "filetime",
  "git2",
  "snafu",
  "vergen-gix",

@@ -5,11 +5,12 @@
 
 use std::collections::{HashMap, HashSet};
 use std::convert::TryInto;
+use std::env;
+use std::fs::{self, FileTimes};
 use std::sync::{Arc, RwLock};
-use std::{env, fs};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use camino::{Utf8Path, Utf8PathBuf};
-use filetime::FileTime;
 use git2::{Diff, Oid, Repository};
 use snafu::prelude::*;
 
@@ -258,19 +259,15 @@ fn diff_affects_oid(diff: &Diff, oid: &Oid, touchable_path: &mut Utf8PathBuf) ->
 
 fn touch_if_time_mismatch(
     path: Utf8PathBuf,
-    time: i64,
+    commit_time: SystemTime,
     verbose: bool,
     ignore_older: bool,
 ) -> Result<bool> {
-    let commit_time = FileTime::from_unix_time(time, 0);
     let metadata = fs::metadata(&path).context(IoSnafu)?;
-    // TODO: When MSRV is past 1.99, drop these lints and apply the branch for using std functions
-    #[allow(deprecated)]
-    let file_mtime = FileTime::from_last_modification_time(&metadata);
+    let file_mtime = metadata.modified().context(IoSnafu)?;
     if file_mtime > commit_time || (!ignore_older && file_mtime < commit_time) {
-        // TODO: When MSRV is past 1.99, drop these lints and apply the branch for using std functions
-        #[allow(deprecated)]
-        filetime::set_file_mtime(&path, commit_time).context(IoSnafu)?;
+        let times = FileTimes::new().set_modified(file_mtime);
+        fs::set_times_nofollow(&path, times).context(IoSnafu)?;
         if verbose {
             println!("Rewound the clock: {path}");
         }
@@ -324,10 +321,11 @@ fn process_touchables(repo: &Repository, touchables: FileSet, opts: &Options) ->
         touchable_oids.retain(|oid, touchable_path| {
             let affected = diff_affects_oid(&diff, oid, touchable_path);
             if affected {
-                let time = commit.time().seconds();
+                let seconds = commit.time().seconds();
+                let commit_time = UNIX_EPOCH + Duration::from_secs(seconds as u64);
                 if let Ok(true) = touch_if_time_mismatch(
                     touchable_path.to_path_buf(),
-                    time,
+                    commit_time,
                     opts.verbose,
                     opts.ignore_older,
                 ) {
