@@ -4,7 +4,7 @@
 
 set -e
 
-: "${ALPINETAG:=3.19.1}"
+: "${ALPINETAG:=3.25.1}"
 
 REVISION=$(git describe --long --tags | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g')
 
