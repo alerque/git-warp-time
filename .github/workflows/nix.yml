@@ -9,16 +9,17 @@ concurrency:
 jobs:
 
   nix-flake:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@v10
-      - name: Cache Nix dependencies
-        uses: DeterminateSystems/magic-nix-cache-action@v4
-      - name: Check Nix flake inputs
-        uses: DeterminateSystems/flake-checker-action@v5
+        uses: cachix/install-nix-action@v31
+      - name: Cache Nix builds
+        uses: cachix/cachix-action@v17
+        with:
+          name: git-warp-time
+          authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
       - name: Check flake evaluation
         run: nix flake check --impure
       - name: Build flake
