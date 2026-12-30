@@ -1,3 +1,9 @@
+## [1.1.0] - 2026-12-30
+
+### Features
+
+- *(deps)* Update libgit2, enables use on SHA256 repositories
+
 ## [1.0.0] - 2025-12-27
 
 ### Features
