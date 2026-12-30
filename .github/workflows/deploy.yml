@@ -25,7 +25,7 @@ jobs:
           ./bootstrap.sh
           ./configure  \
             --enable-developer-mode \
-            CARGO_SET_VERSION=: GIT_CLIFF=: JUST=: TAPLO=: TYPOS=: \
+            CARGO_DENY=: CARGO_MSRV=: CARGO_SET_VERSION=: GIT_CLIFF=: JUST=: TAPLO=: REUSE=: RUSTFMT=: TYPOS=: \
             --without-{bash,fish,zsh}-completion-dir
       - name: Publish Docker Image to GH Container Registry
         run: |
